@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; }
+        h1 { color: #1a5276; }
+        nav a { margin-right: 16px; color: #1a5276; text-decoration: none; }
+        nav a:hover { text-decoration: underline; }
+        .card { border: 1px solid #ddd; border-radius: 6px; padding: 16px; margin: 16px 0; }
+    </style>
+</head>
+<body>
+    <h1>{{ title }}</h1>
+    <nav>
+        <a href="/web/operadoras">Operadoras</a>
+        <a href="/web/competencias">Competências</a>
+        <a href="/docs">API Docs</a>
+    </nav>
+    <div class="card">
+        <h2>Sistema de Informações Periódicas de Saúde</h2>
+        <p>Gerenciamento e transmissão de dados DIOPS para a ANS.</p>
+    </div>
+    <div class="card">
+        <h3>Links Rápidos</h3>
+        <ul>
+            <li><a href="/operadoras/">API — Operadoras</a></li>
+            <li><a href="/competencias/">API — Competências</a></li>
+            <li><a href="/healthz">Health Check</a></li>
+        </ul>
+    </div>
+</body>
+</html>

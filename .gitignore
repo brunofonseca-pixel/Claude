@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+data/sipsim.db
+data/transmissao/
+*.xlsx
+*.xml
+!data/seeds/

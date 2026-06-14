@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Operadoras — SIPSIM-SBF</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; }
+        h1 { color: #1a5276; }
+        table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #1a5276; color: white; }
+        tr:nth-child(even) { background: #f2f2f2; }
+        a { color: #1a5276; }
+    </style>
+</head>
+<body>
+    <h1>Operadoras</h1>
+    <a href="/">Voltar</a>
+    <table>
+        <thead>
+            <tr>
+                <th>Registro ANS</th>
+                <th>Razão Social</th>
+                <th>CNPJ</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for op in operadoras %}
+            <tr>
+                <td>{{ op.registro_ans }}</td>
+                <td>{{ op.razao_social }}</td>
+                <td>{{ op.cnpj or '—' }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3">Nenhuma operadora cadastrada.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

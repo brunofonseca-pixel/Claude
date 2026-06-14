@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Competências — SIPSIM-SBF</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; }
+        h1 { color: #1a5276; }
+        table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #1a5276; color: white; }
+        tr:nth-child(even) { background: #f2f2f2; }
+        a { color: #1a5276; }
+        .status-rascunho { color: #888; }
+        .status-validado { color: #27ae60; }
+        .status-transmitido { color: #2980b9; }
+    </style>
+</head>
+<body>
+    <h1>Competências</h1>
+    <a href="/">Voltar</a>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Operadora ID</th>
+                <th>Ano</th>
+                <th>Mês</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for comp in competencias %}
+            <tr>
+                <td>{{ comp.id }}</td>
+                <td>{{ comp.operadora_id }}</td>
+                <td>{{ comp.ano }}</td>
+                <td>{{ '%02d' % comp.mes }}</td>
+                <td class="status-{{ comp.status }}">{{ comp.status }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5">Nenhuma competência cadastrada.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
