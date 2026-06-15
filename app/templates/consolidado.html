@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Pré-visualização — {{ competencia.id }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="/web/competencias/{{ competencia.id }}">← Competência</a></nav>
+<h1>Pré-visualização (consolidado)</h1>
+<p>
+    <strong>{{ operadora.razao_social }}</strong> · CNPJ {{ operadora.cnpj }} · Registro ANS {{ operadora.registro_ans }}<br>
+    <strong>{{ ano_tri }}</strong> · Status <span class="status status-{{ competencia.status.value }}">{{ competencia.status.value }}</span>
+</p>
+
+<section class="card">
+    <h2>Validação Cruzada</h2>
+    {% if resumo_val.erro %}
+        <p><span class="status status-bloqueada">✗ {{ resumo_val.erro }} erro(s)</span> &nbsp;Há divergências entre quadros e Balancete — recomendado corrigir antes de gerar XML.</p>
+    {% elif resumo_val.alerta %}
+        <p><span class="status status-em_revisao">⚠ {{ resumo_val.alerta }} alerta(s)</span> &nbsp;Alguns quadros opcionais estão zerados — confira se é intencional.</p>
+    {% else %}
+        <p><span class="status status-transmitida">✓ {{ resumo_val.ok }} OK</span> Tudo coerente.</p>
+    {% endif %}
+    <p><a href="/competencias/{{ competencia.id }}/validacao">Ver detalhes da validação →</a></p>
+</section>
+
+<section class="card">
+    <h2>Quadros — estado atual</h2>
+    <table>
+        <thead><tr>
+            <th>Quadro</th><th>Status</th><th style="text-align:right">Lançamentos</th><th>Detalhe</th><th></th>
+        </tr></thead>
+        <tbody>
+        {% for b in blocos %}
+        <tr>
+            <td>
+                {% if b.obrigatorio %}⭐{% endif %}
+                <strong>{{ b.nome }}</strong>
+            </td>
+            <td>
+                {% if 'preenchido' in b.status %}<span class="status status-transmitida">{{ b.status }}</span>
+                {% elif 'vazio' in b.status and 'placeholder' in b.status %}<span class="status status-em_revisao">{{ b.status }}</span>
+                {% elif 'vazio' in b.status %}<span class="status status-aberta">{{ b.status }}</span>
+                {% else %}{{ b.status }}{% endif %}
+            </td>
+            <td style="text-align:right; font-variant-numeric: tabular-nums">{{ '{:,}'.format(b.total_lancs).replace(',', '.') }}</td>
+            <td style="font-size:0.9rem; color:#444">{{ b.detalhe }}</td>
+            <td><a href="/competencias/{{ competencia.id }}/{{ b.slug }}">editar →</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="card">
+    <h2>Gerar XML do DIOPS</h2>
+    <p>Quando estiver tudo pronto, gere o XML. Validação contra o XSD oficial da ANS é automática.</p>
+    <p>
+        <form hx-post="/competencias/{{ competencia.id }}/gerar-xml"
+              hx-target="#resultado-xml" hx-swap="innerHTML" style="display:inline">
+            <button type="submit">⚙ Gerar XML agora</button>
+        </form>
+        &nbsp;
+        <a href="/competencias/{{ competencia.id }}/xml" class="btn-secondary">⬇ Baixar último XML gerado</a>
+    </p>
+    <div id="resultado-xml"></div>
+</section>
+{% endblock %}

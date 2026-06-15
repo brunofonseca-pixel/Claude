@@ -1,47 +1,42 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <title>Competências — SIPSIM-SBF</title>
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; }
-        h1 { color: #1a5276; }
-        table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background: #1a5276; color: white; }
-        tr:nth-child(even) { background: #f2f2f2; }
-        a { color: #1a5276; }
-        .status-rascunho { color: #888; }
-        .status-validado { color: #27ae60; }
-        .status-transmitido { color: #2980b9; }
-    </style>
-</head>
-<body>
-    <h1>Competências</h1>
-    <a href="/">Voltar</a>
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Operadora ID</th>
-                <th>Ano</th>
-                <th>Mês</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for comp in competencias %}
-            <tr>
-                <td>{{ comp.id }}</td>
-                <td>{{ comp.operadora_id }}</td>
-                <td>{{ comp.ano }}</td>
-                <td>{{ '%02d' % comp.mes }}</td>
-                <td class="status-{{ comp.status }}">{{ comp.status }}</td>
-            </tr>
-        {% else %}
-            <tr><td colspan="5">Nenhuma competência cadastrada.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Competências{% endblock %}
+{% block content %}
+<h1>Competências</h1>
+
+<form method="post" action="/web/competencias" class="form-inline">
+    <label>Operadora
+        <select name="operadora_id" required>
+            {% for op in operadoras %}
+            <option value="{{ op.id }}">{{ op.registro_ans }} — {{ op.razao_social }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Ano <input type="number" name="ano" min="2017" max="2099" value="2026" required></label>
+    <label>Trimestre
+        <select name="trimestre" required>
+            <option value="1">1º</option><option value="2">2º</option>
+            <option value="3">3º</option><option value="4">4º</option>
+        </select>
+    </label>
+    <button type="submit">Criar / Abrir</button>
+</form>
+
+<table>
+    <thead><tr>
+        <th>#</th><th>Operadora</th><th>Período</th><th>Status</th><th>Ações</th>
+    </tr></thead>
+    <tbody>
+    {% for c in competencias %}
+        <tr>
+            <td>{{ c.id }}</td>
+            <td>{{ operadora_map[c.operadora_id].razao_social }}</td>
+            <td>{{ c.ano }} · {{ c.trimestre }}º Tri</td>
+            <td><span class="status status-{{ c.status.value }}">{{ c.status.value }}</span></td>
+            <td><a href="/web/competencias/{{ c.id }}">Abrir →</a></td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5"><em>Nenhuma competência ainda.</em></td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

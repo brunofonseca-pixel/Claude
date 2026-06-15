@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Balancete — {{ competencia.id }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="/web/competencias/{{ competencia.id }}">← Competência</a></nav>
+<h1>Balancete</h1>
+<p>
+    <strong>{{ operadora.razao_social }}</strong> · {{ competencia.ano }} · {{ competencia.trimestre }}º Trimestre
+</p>
+
+<form method="get" action="/competencias/{{ competencia.id }}/balancete" class="form-inline">
+    <label>Grupo
+        <select name="grupo">
+            <option value="">Todos</option>
+            <option value="1" {{ 'selected' if grupo=='1' else '' }}>1 — Ativo</option>
+            <option value="2" {{ 'selected' if grupo=='2' else '' }}>2 — Passivo</option>
+            <option value="3" {{ 'selected' if grupo=='3' else '' }}>3 — Receita</option>
+            <option value="4-7" {{ 'selected' if grupo=='4-7' else '' }}>4-7 — Despesa</option>
+        </select>
+    </label>
+    <label>Buscar
+        <input type="text" name="busca" value="{{ busca }}" placeholder="código ou descrição" style="width:220px">
+    </label>
+    <label>Movimento
+        <select name="movimento">
+            <option value="">Todos</option>
+            <option value="com" {{ 'selected' if movimento=='com' else '' }}>Com movimento</option>
+            <option value="sem" {{ 'selected' if movimento=='sem' else '' }}>Sem movimento</option>
+        </select>
+    </label>
+    <label style="flex-direction:row; align-items:center; gap:6px">
+        <input type="checkbox" name="analiticas" value="1" {{ 'checked' if analiticas else '' }}>
+        Só analíticas (≥9 dígitos)
+    </label>
+    <button type="submit">Aplicar filtros</button>
+    <a href="/competencias/{{ competencia.id }}/balancete" class="btn-secondary">Limpar</a>
+</form>
+
+<p style="margin-top:8px"><strong>{{ '{:,}'.format(total).replace(',', '.') }}</strong> conta(s) listada(s). <em>Edite os valores e clique em "Salvar alterações" no final.</em></p>
+
+<form method="post" action="/competencias/{{ competencia.id }}/balancete/editar">
+    <!-- preserva filtros no redirect pos-save -->
+    <input type="hidden" name="grupo" value="{{ grupo }}">
+    <input type="hidden" name="busca" value="{{ busca }}">
+    <input type="hidden" name="movimento" value="{{ movimento }}">
+    {% if analiticas %}<input type="hidden" name="analiticas" value="1">{% endif %}
+
+    <table class="balancete-tabela">
+        <thead><tr>
+            <th>Conta</th>
+            <th>Descrição</th>
+            <th style="text-align:right">Saldo Anterior</th>
+            <th style="text-align:right">Débitos</th>
+            <th style="text-align:right">Créditos</th>
+            <th style="text-align:right">Saldo Atual</th>
+        </tr></thead>
+        <tbody>
+        {% for l in lancs %}
+        <tr class="grupo-{{ l.grupo }}">
+            <td><code>{{ l.conta }}</code></td>
+            <td title="grupo {{ grupo_label.get(l.grupo, '?') }}">{{ l.descricao or '' }}</td>
+            <td><input type="text" inputmode="decimal" name="si_{{ l.id }}" value="{{ '%.2f'|format(l.saldo_inicial) }}"></td>
+            <td><input type="text" inputmode="decimal" name="db_{{ l.id }}" value="{{ '%.2f'|format(l.debitos) }}"></td>
+            <td><input type="text" inputmode="decimal" name="cr_{{ l.id }}" value="{{ '%.2f'|format(l.creditos) }}"></td>
+            <td><input type="text" inputmode="decimal" name="sf_{{ l.id }}" value="{{ '%.2f'|format(l.saldo_final) }}"></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6"><em>Nenhuma conta encontrada com esses filtros.</em></td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="form-actions" style="position:sticky; bottom:0; background:#fff; padding:12px 0; border-top:1px solid #ddd; margin-top:16px;">
+        <button type="submit">💾 Salvar alterações</button>
+        <a href="/web/competencias/{{ competencia.id }}" class="btn-secondary">Voltar</a>
+    </div>
+</form>
+{% endblock %}

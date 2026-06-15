@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Competência {{ competencia.id }}{% endblock %}
+{% block content %}
+<h1>{{ operadora.razao_social }}</h1>
+<section class="card">
+    <h2>Balancete</h2>
+    <a href="/competencias/{{ competencia.id }}/balancete" class="btn-secondary">Ver Balancete</a>
+</section>
+{% endblock %}

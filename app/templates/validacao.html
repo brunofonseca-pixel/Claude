@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Validação — {{ competencia.id }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="/web/competencias/{{ competencia.id }}">← Competência</a></nav>
+<h1>Validação Cruzada</h1>
+<p>
+    <strong>{{ operadora.razao_social }}</strong> · {{ competencia.ano }} · {{ competencia.trimestre }}º Trimestre
+</p>
+
+<section class="card">
+    <h2>Resumo</h2>
+    <p>
+        <span class="status status-aberta">{{ resumo.total }} checks</span>
+        <span class="status status-transmitida">✓ {{ resumo.ok }} OK</span>
+        {% if resumo.alerta %}<span class="status status-em_revisao">⚠ {{ resumo.alerta }} alerta(s)</span>{% endif %}
+        {% if resumo.erro %}<span class="status status-bloqueada">✗ {{ resumo.erro }} erro(s)</span>{% endif %}
+    </p>
+</section>
+
+<section class="card">
+    <h2>Cruzamentos (Quadro vs Balancete)</h2>
+    <table>
+        <thead><tr>
+            <th>Check</th>
+            <th style="text-align:right">Esperado</th>
+            <th style="text-align:right">Encontrado</th>
+            <th style="text-align:right">Δ</th>
+            <th>Resultado</th>
+        </tr></thead>
+        <tbody>
+        {% for c in checks %}
+            <tr>
+                <td>
+                    <strong>{{ c.nome }}</strong>
+                    <br><small style="color:#666">{{ c.descricao }}</small>
+                </td>
+                <td style="text-align:right; font-variant-numeric: tabular-nums">R$ {{ '%.2f'|format(c.esperado) }}</td>
+                <td style="text-align:right; font-variant-numeric: tabular-nums">R$ {{ '%.2f'|format(c.encontrado) }}</td>
+                <td style="text-align:right; font-variant-numeric: tabular-nums">
+                    {% if c.delta != 0 %}<strong>R$ {{ '%.2f'|format(c.delta) }}</strong>{% else %}—{% endif %}
+                </td>
+                <td>
+                    {% if c.ok %}
+                        <span class="status status-transmitida">✓ OK</span>
+                    {% elif c.severidade == 'alerta' %}
+                        <span class="status status-em_revisao">⚠ Alerta</span>
+                    {% else %}
+                        <span class="status status-bloqueada">✗ Divergência</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<p class="hint">
+    💡 Cruzamentos retornam <strong>Alerta</strong> quando um dos lados está zerado (provavelmente faltou preencher).
+    Retornam <strong>Divergência</strong> quando ambos têm valor mas não batem.
+</p>
+{% endblock %}

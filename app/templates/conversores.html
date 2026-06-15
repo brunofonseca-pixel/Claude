@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Conversores XML{% endblock %}
+{% block content %}
+<h1>Conversores</h1>
+<p>Atalhos para reaproveitar XMLs do DIOPS de trimestres anteriores.</p>
+
+{% set opcoes_operadora %}
+    <option value="">(Detectar pelo registro ANS do XML)</option>
+    {% for op in operadoras %}
+    <option value="{{ op.id }}">{{ op.registro_ans }} — {{ op.razao_social }}</option>
+    {% endfor %}
+{% endset %}
+
+<section class="card">
+    <h2>1. XML → Excel multi-aba</h2>
+    <form method="post" action="/conversores/xml-para-excel" enctype="multipart/form-data" class="form-inline">
+        <label>Arquivo XML
+            <input type="file" name="arquivo" accept=".xml" required>
+        </label>
+        <button type="submit">⬇ Baixar Excel</button>
+    </form>
+</section>
+{% endblock %}

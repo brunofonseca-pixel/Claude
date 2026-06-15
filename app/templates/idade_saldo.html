@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Idade Saldos — {{ competencia.id }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="/web/competencias/{{ competencia.id }}">← Competência</a></nav>
+<h1>Idade Saldos</h1>
+
+<form method="post" action="/competencias/{{ competencia.id }}/idade-saldo">
+
+<section class="card">
+    <h2>Passivo — Contas a Pagar</h2>
+    <table class="grid-matriz">
+        <thead><tr>
+            <th>Descrição</th>
+            {% for venc in vencimentos_passivo %}
+            <th>{{ vencimento_label[venc] }}</th>
+            {% endfor %}
+        </tr></thead>
+        <tbody>
+        {% for db_attr, xml_name in passivo_elementos %}
+            <tr>
+                <th>{{ xml_name }}</th>
+                {% for venc in vencimentos_passivo %}
+                {% set p = passivos_por_venc.get(venc) %}
+                <td>
+                    <input type="text" inputmode="decimal" name="p_{{ venc }}_{{ db_attr }}"
+                           value="{{ '%.2f'|format(p[db_attr]) if p else '0,00' }}">
+                </td>
+                {% endfor %}
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="card">
+    <h2>Ativo — Contas a Receber</h2>
+    <table class="grid-matriz">
+        <thead><tr>
+            <th>Descrição</th>
+            {% for venc in vencimentos_ativo %}
+            <th>{{ vencimento_label[venc] }}</th>
+            {% endfor %}
+        </tr></thead>
+        <tbody>
+        {% for db_attr, xml_name in ativo_elementos %}
+            <tr>
+                <th>{{ xml_name }}</th>
+                {% for venc in vencimentos_ativo %}
+                {% set a = ativos_por_venc.get(venc) %}
+                <td>
+                    <input type="text" inputmode="decimal" name="a_{{ venc }}_{{ db_attr }}"
+                           value="{{ '%.2f'|format(a[db_attr]) if a else '0,00' }}">
+                </td>
+                {% endfor %}
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<div class="form-actions">
+    <button type="submit">Salvar</button>
+    <a href="/web/competencias/{{ competencia.id }}" class="btn-secondary">Cancelar</a>
+</div>
+</form>
+{% endblock %}
